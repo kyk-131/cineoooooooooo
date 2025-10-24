@@ -1,0 +1,28 @@
+# Core Flask dependencies
+Flask==2.3.3
+Flask-CORS==4.0.0
+
+# AI Model Dependencies
+google-generativeai==0.3.2
+torch>=2.0.0
+torchvision>=0.15.0
+diffusers>=0.21.0
+transformers>=4.30.0
+accelerate>=0.20.0
+
+# Image and Video Processing
+Pillow>=9.5.0
+opencv-python>=4.8.0
+imageio>=2.31.0
+imageio-ffmpeg>=0.4.8
+
+# Audio Processing (for ElevenLabs)
+elevenlabs>=0.2.26
+
+# HTTP and Async
+aiohttp>=3.8.0
+requests>=2.31.0
+
+# Utilities
+numpy>=1.24.0
+scipy>=1.11.0

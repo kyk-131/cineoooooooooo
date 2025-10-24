@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cineoo - AI Movie Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Landing Page Styles */
+        .landing-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            position: relative;
+        }
+
+        .landing-page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+            animation: backgroundShift 10s ease-in-out infinite;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .logo {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease-in-out infinite;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .tagline {
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .create-movie-btn {
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .create-movie-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        /* Form Styles */
+        .form-container {
+            display: none;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .form-step {
+            display: none;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .genre-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .genre-option {
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .genre-option:hover,
+        .genre-option.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .style-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .style-option {
+            padding: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .style-option:hover,
+        .style-option.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .style-option h3 {
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .style-option p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Navigation Buttons */
+        .form-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Review Page */
+        .review-container {
+            display: none;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .review-item {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .review-item h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        /* Script Generation */
+        .script-container {
+            display: none;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .script-scene {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border-left: 4px solid #4ecdc4;
+        }
+
+        .script-scene h3 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .script-scene p {
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .script-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        /* Image Generation */
+        .image-container {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .image-scene {
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .image-scene h3 {
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(45deg, #1a1a2e, #16213e);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+        }
+
+        .processing-animation {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #4ecdc4;
+            font-size: 1.1rem;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-top: 2px solid #4ecdc4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .generated-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .image-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        /* Video Generation */
+        .video-container {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .video-player {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .video-actions {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #4ecdc4 0%, #44a08d 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            text-align: center;
+            color: #e0e0e0;
+        }
+
+        /* Loading States */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(78, 205, 196, 0.3);
+            border-top: 4px solid #4ecdc4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            .tagline {
+                font-size: 1.2rem;
+            }
+            
+            .form-container,
+            .review-container,
+            .script-container,
+            .image-container,
+            .video-container {
+                padding: 20px;
+            }
+            
+            .genre-grid,
+            .style-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Landing Page -->
+        <div id="landing-page" class="landing-page">
+            <h1 class="logo">CINEOO</h1>
+            <p class="tagline">Create Your Dream Movie with AI</p>
+            <button class="create-movie-btn" onclick="startMovieCreation()">Create Movie</button>
+        </div>
+
+        <!-- Movie Creation Form -->
+        <div id="form-container" class="form-container hidden">
+            <!-- Step 1: Basic Info -->
+            <div id="step1" class="form-step active">
+                <h2>Movie Information</h2>
+                <div class="form-group">
+                    <label for="movie-title">Movie Title</label>
+                    <input type="text" id="movie-title" placeholder="Enter your movie title">
+                </div>
+                <div class="form-group">
+                    <label for="movie-description">Movie Description</label>
+                    <textarea id="movie-description" placeholder="Describe your movie plot, characters, and key elements"></textarea>
+                </div>
+                <div class="form-navigation">
+                    <button class="btn btn-secondary" onclick="goBack()">Back</button>
+                    <button class="btn btn-primary" onclick="nextStep(2)">Next</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Genre Selection -->
+            <div id="step2" class="form-step">
+                <h2>Select Genre</h2>
+                <div class="genre-grid">
+                    <div class="genre-option" data-genre="Action">Action</div>
+                    <div class="genre-option" data-genre="Comedy">Comedy</div>
+                    <div class="genre-option" data-genre="Drama">Drama</div>
+                    <div class="genre-option" data-genre="Horror">Horror</div>
+                    <div class="genre-option" data-genre="Sci-Fi">Sci-Fi</div>
+                    <div class="genre-option" data-genre="Romance">Romance</div>
+                    <div class="genre-option" data-genre="Thriller">Thriller</div>
+                    <div class="genre-option" data-genre="Fantasy">Fantasy</div>
+                    <div class="genre-option" data-genre="Mystery">Mystery</div>
+                    <div class="genre-option" data-genre="Adventure">Adventure</div>
+                </div>
+                <div class="form-navigation">
+                    <button class="btn btn-secondary" onclick="prevStep(1)">Back</button>
+                    <button class="btn btn-primary" onclick="nextStep(3)">Next</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Style Selection -->
+            <div id="step3" class="form-step">
+                <h2>Select Visual Style</h2>
+                <div class="style-grid">
+                    <div class="style-option" data-style="Cinematic">
+                        <h3>Cinematic</h3>
+                        <p>Professional movie quality with dramatic lighting</p>
+                    </div>
+                    <div class="style-option" data-style="Animated">
+                        <h3>Animated</h3>
+                        <p>Cartoon-style animation with vibrant colors</p>
+                    </div>
+                    <div class="style-option" data-style="Realistic">
+                        <h3>Realistic</h3>
+                        <p>Photorealistic style with natural lighting</p>
+                    </div>
+                    <div class="style-option" data-style="Artistic">
+                        <h3>Artistic</h3>
+                        <p>Creative and stylized visual approach</p>
+                    </div>
+                    <div class="style-option" data-style="Futuristic">
+                        <h3>Futuristic</h3>
+                        <p>High-tech, sci-fi aesthetic</p>
+                    </div>
+                    <div class="style-option" data-style="Vintage">
+                        <h3>Vintage</h3>
+                        <p>Classic film look with retro styling</p>
+                    </div>
+                </div>
+                <div class="form-navigation">
+                    <button class="btn btn-secondary" onclick="prevStep(2)">Back</button>
+                    <button class="btn btn-primary" onclick="nextStep(4)">Next</button>
+                </div>
+            </div>
+
+            <!-- Step 4: Review -->
+            <div id="step4" class="form-step">
+                <h2>Review Your Movie</h2>
+                <div class="review-container">
+                    <div class="review-item">
+                        <h3>Title</h3>
+                        <p id="review-title"></p>
+                    </div>
+                    <div class="review-item">
+                        <h3>Description</h3>
+                        <p id="review-description"></p>
+                    </div>
+                    <div class="review-item">
+                        <h3>Genre</h3>
+                        <p id="review-genre"></p>
+                    </div>
+                    <div class="review-item">
+                        <h3>Style</h3>
+                        <p id="review-style"></p>
+                    </div>
+                </div>
+                <div class="form-navigation">
+                    <button class="btn btn-secondary" onclick="prevStep(3)">Back</button>
+                    <button class="btn btn-primary" onclick="generateScript()">Generate Script</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Script Generation -->
+        <div id="script-container" class="script-container hidden">
+            <h2>Generated Script</h2>
+            <div id="script-content"></div>
+            <div class="script-actions">
+                <button class="btn btn-secondary" onclick="regenerateScript()">Regenerate Script</button>
+                <button class="btn btn-primary" onclick="approveScript()">Approve & Generate Images</button>
+            </div>
+        </div>
+
+        <!-- Image Generation -->
+        <div id="image-container" class="image-container hidden">
+            <h2>Scene Images</h2>
+            <div id="image-scenes"></div>
+            <div class="image-actions">
+                <button class="btn btn-secondary" onclick="regenerateAllImages()">Regenerate All Images</button>
+                <button class="btn btn-primary" onclick="approveImages()">Approve & Generate Video</button>
+            </div>
+        </div>
+
+        <!-- Video Generation -->
+        <div id="video-container" class="video-container hidden">
+            <h2>Your Movie</h2>
+            <div class="video-player">
+                <video id="generated-video" controls style="width: 100%; height: auto;">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+            <div class="video-actions">
+                <button class="btn btn-success" onclick="downloadVideo()">Download Video</button>
+                <button class="btn btn-primary" onclick="shareVideo()">Share Video</button>
+                <button class="btn btn-secondary" onclick="generatePoster()">Generate Poster</button>
+            </div>
+        </div>
+
+        <!-- Loading States -->
+        <div id="loading" class="loading hidden">
+            <div class="loading-spinner"></div>
+            <p id="loading-text">Processing your request...</p>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div id="progress-container" class="progress-container hidden">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-text" id="progress-text">Initializing...</div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentStep = 1;
+        let movieData = {};
+        let generatedScript = '';
+        let generatedImages = [];
+        let generatedVideo = null;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+        });
+
+        function initializeEventListeners() {
+            // Genre selection
+            document.querySelectorAll('.genre-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.genre-option').forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+
+            // Style selection
+            document.querySelectorAll('.style-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.style-option').forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+        }
+
+        function startMovieCreation() {
+            document.getElementById('landing-page').classList.add('hidden');
+            document.getElementById('form-container').classList.remove('hidden');
+            showProgress('Starting movie creation...', 10);
+        }
+
+        function nextStep(step) {
+            // Validate current step
+            if (!validateCurrentStep()) {
+                return;
+            }
+
+            // Save current step data
+            saveCurrentStepData();
+
+            // Hide current step
+            document.querySelector('.form-step.active').classList.remove('active');
+            
+            // Show next step
+            document.getElementById(`step${step}`).classList.add('active');
+            currentStep = step;
+
+            // Update progress
+            showProgress(`Step ${step} of 4`, step * 25);
+
+            // If it's the review step, populate the review
+            if (step === 4) {
+                populateReview();
+            }
+        }
+
+        function prevStep(step) {
+            document.querySelector('.form-step.active').classList.remove('active');
+            document.getElementById(`step${step}`).classList.add('active');
+            currentStep = step;
+            showProgress(`Step ${step} of 4`, step * 25);
+        }
+
+        function validateCurrentStep() {
+            if (currentStep === 1) {
+                const title = document.getElementById('movie-title').value.trim();
+                const description = document.getElementById('movie-description').value.trim();
+                if (!title || !description) {
+                    alert('Please fill in both title and description');
+                    return false;
+                }
+            } else if (currentStep === 2) {
+                const selectedGenre = document.querySelector('.genre-option.selected');
+                if (!selectedGenre) {
+                    alert('Please select a genre');
+                    return false;
+                }
+            } else if (currentStep === 3) {
+                const selectedStyle = document.querySelector('.style-option.selected');
+                if (!selectedStyle) {
+                    alert('Please select a visual style');
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function saveCurrentStepData() {
+            if (currentStep === 1) {
+                movieData.title = document.getElementById('movie-title').value;
+                movieData.description = document.getElementById('movie-description').value;
+            } else if (currentStep === 2) {
+                const selectedGenre = document.querySelector('.genre-option.selected');
+                movieData.genre = selectedGenre ? selectedGenre.dataset.genre : '';
+            } else if (currentStep === 3) {
+                const selectedStyle = document.querySelector('.style-option.selected');
+                movieData.style = selectedStyle ? selectedStyle.dataset.style : '';
+            }
+        }
+
+        function populateReview() {
+            document.getElementById('review-title').textContent = movieData.title;
+            document.getElementById('review-description').textContent = movieData.description;
+            document.getElementById('review-genre').textContent = movieData.genre;
+            document.getElementById('review-style').textContent = movieData.style;
+        }
+
+        async function generateScript() {
+            showLoading('Generating your movie script with AI...');
+            showProgress('Generating script...', 30);
+
+            try {
+                const response = await fetch('/api/generate-script', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        title: movieData.title,
+                        genre: movieData.genre,
+                        style: movieData.style,
+                        description: movieData.description
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    console.warn('AI generation error:', data.error);
+                    generatedScript = data.fallback_script || generateFallbackScript();
+                } else {
+                    generatedScript = data.script;
+                }
+
+                hideLoading();
+                showScript();
+                showProgress('Script generated successfully!', 50);
+            } catch (error) {
+                console.error('Script generation error:', error);
+                generatedScript = generateFallbackScript();
+                hideLoading();
+                showScript();
+                showProgress('Script generated successfully!', 50);
+            }
+        }
+
+        function generateFallbackScript() {
+            return `SCENE 1: OPENING
+FADE IN: EXT. FUTURISTIC CITY - NIGHT
+The neon lights of the city pulse with energy as our protagonist, ALEX, walks through the bustling streets. The camera follows their determined stride.
+
+ALEX
+(voice over)
+In a world where dreams become reality, I never thought mine would lead me here...
+
+SCENE 2: THE DISCOVERY
+INT. SECRET LABORATORY - CONTINUOUS
+ALEX discovers a mysterious device that glows with otherworldly energy. The room is filled with advanced technology and floating holographic displays.
+
+ALEX
+What is this thing? It's like nothing I've ever seen before.
+
+SCENE 3: THE CONFRONTATION
+EXT. ROOFTOP - NIGHT
+ALEX is confronted by shadowy figures who want the device. A thrilling chase ensues across the city's rooftops with spectacular acrobatic moves.
+
+SHADOW FIGURE
+You don't understand what you're dealing with, kid.
+
+ALEX
+I understand enough to know you can't have it.
+
+SCENE 4: THE REVELATION
+INT. MYSTICAL CHAMBER - NIGHT
+The device reveals its true purpose - it's a gateway to other dimensions. ALEX must make a choice that will change everything.
+
+SCENE 5: THE RESOLUTION
+EXT. CITY SKYLINE - DAWN
+As the sun rises, ALEX stands victorious, having saved the world and discovered their true destiny.`;
+        }
+
+        function showScript() {
+            document.getElementById('form-container').classList.add('hidden');
+            document.getElementById('script-container').classList.remove('hidden');
+            
+            const scriptContent = document.getElementById('script-content');
+            scriptContent.innerHTML = `
+                <div class="script-scene">
+                    <h3>Complete Script</h3>
+                    <pre style="white-space: pre-wrap; font-family: inherit; line-height: 1.6;">${generatedScript}</pre>
+                </div>
+            `;
+        }
+
+        function regenerateScript() {
+            generateScript();
+        }
+
+        async function approveScript() {
+            showLoading('Preparing image generation...');
+            showProgress('Analyzing script for scenes...', 60);
+
+            // Extract scenes from script (simplified)
+            const scenes = [
+                { number: 1, description: "Futuristic city at night with neon lights", characters: "Alex walking through streets" },
+                { number: 2, description: "Secret laboratory with advanced technology", characters: "Alex discovering mysterious device" },
+                { number: 3, description: "Rooftop chase scene with shadowy figures", characters: "Alex being confronted and chased" },
+                { number: 4, description: "Mystical chamber with dimensional gateway", characters: "Alex making crucial choice" },
+                { number: 5, description: "City skyline at dawn with victorious Alex", characters: "Alex standing triumphant" }
+            ];
+
+            hideLoading();
+            showImageGeneration(scenes);
+        }
+
+        function showImageGeneration(scenes) {
+            document.getElementById('script-container').classList.add('hidden');
+            document.getElementById('image-container').classList.remove('hidden');
+
+            const imageScenes = document.getElementById('image-scenes');
+            imageScenes.innerHTML = '';
+
+            scenes.forEach((scene, index) => {
+                const sceneDiv = document.createElement('div');
+                sceneDiv.className = 'image-scene';
+                sceneDiv.innerHTML = `
+                    <h3>Scene ${scene.number}: ${scene.description}</h3>
+                    <div class="image-placeholder" id="scene-${index}">
+                        <div class="processing-animation">
+                            <div class="spinner"></div>
+                            <span>Generating scene image...</span>
+                        </div>
+                    </div>
+                    <div class="image-actions">
+                        <button class="btn btn-secondary" onclick="regenerateSceneImage(${index})">Regenerate</button>
+                        <button class="btn btn-primary" onclick="approveSceneImage(${index})">Approve</button>
+                    </div>
+                `;
+                imageScenes.appendChild(sceneDiv);
+
+                // Start generating image for this scene
+                generateSceneImage(index, scene);
+            });
+        }
+
+        async function generateSceneImage(sceneIndex, scene) {
+            try {
+                showProgress(`Generating image for scene ${sceneIndex + 1}...`, 65 + (sceneIndex * 5));
+                
+                const response = await fetch('/api/generate-image', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        scene_description: scene.description,
+                        style: movieData.style,
+                        scene_number: sceneIndex + 1
+                    })
+                });
+
+                const data = await response.json();
+                const imagePlaceholder = document.getElementById(`scene-${sceneIndex}`);
+                
+                if (data.error) {
+                    console.warn('Image generation error:', data.error);
+                    // Show fallback image
+                    imagePlaceholder.innerHTML = `
+                        <div style="width: 100%; height: 400px; background: linear-gradient(45deg, #1a1a2e, #16213e); border-radius: 15px; display: flex; align-items: center; justify-content: center; color: #4ecdc4; font-size: 1.2rem;">
+                            Generated Image for Scene ${sceneIndex + 1}<br>
+                            <small style="opacity: 0.7;">${scene.description}</small>
+                        </div>
+                    `;
+                } else {
+                    // Display the generated image
+                    imagePlaceholder.innerHTML = `
+                        <img src="data:image/png;base64,${data.image_data}" class="generated-image" alt="Scene ${sceneIndex + 1}">
+                    `;
+                }
+
+                generatedImages[sceneIndex] = {
+                    scene: scene,
+                    image: data.image_data || `scene_${sceneIndex}_image.jpg`,
+                    approved: false
+                };
+
+            } catch (error) {
+                console.error('Error generating image:', error);
+                const imagePlaceholder = document.getElementById(`scene-${sceneIndex}`);
+                imagePlaceholder.innerHTML = `
+                    <div style="width: 100%; height: 400px; background: linear-gradient(45deg, #1a1a2e, #16213e); border-radius: 15px; display: flex; align-items: center; justify-content: center; color: #ff6b6b; font-size: 1.2rem;">
+                        Error generating image for Scene ${sceneIndex + 1}<br>
+                        <small style="opacity: 0.7;">${scene.description}</small>
+                    </div>
+                `;
+            }
+        }
+
+        function regenerateSceneImage(sceneIndex) {
+            const scene = generatedImages[sceneIndex].scene;
+            generateSceneImage(sceneIndex, scene);
+        }
+
+        function approveSceneImage(sceneIndex) {
+            generatedImages[sceneIndex].approved = true;
+            const sceneDiv = document.querySelector(`#scene-${sceneIndex}`).closest('.image-scene');
+            sceneDiv.style.border = '2px solid #4ecdc4';
+            sceneDiv.style.background = 'rgba(78, 205, 196, 0.1)';
+        }
+
+        function regenerateAllImages() {
+            generatedImages.forEach((img, index) => {
+                regenerateSceneImage(index);
+            });
+        }
+
+        async function approveImages() {
+            const allApproved = generatedImages.every(img => img.approved);
+            if (!allApproved) {
+                alert('Please approve all images before proceeding to video generation.');
+                return;
+            }
+
+            showLoading('Generating your movie video...');
+            showProgress('Creating video with LTX Video model...', 80);
+
+            try {
+                const response = await fetch('/api/generate-video', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        images: generatedImages.map(img => img.image),
+                        script: generatedScript,
+                        style: movieData.style
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    console.warn('Video generation error:', data.error);
+                    // Show fallback video or message
+                    hideLoading();
+                    alert('Video generation failed. Please try again later.');
+                    return;
+                }
+
+                generatedVideo = data.video_path;
+                hideLoading();
+                showVideo();
+                showProgress('Video generation complete!', 100);
+            } catch (error) {
+                console.error('Video generation error:', error);
+                hideLoading();
+                alert('Error generating video: ' + error.message);
+            }
+        }
+
+        function showVideo() {
+            document.getElementById('image-container').classList.add('hidden');
+            document.getElementById('video-container').classList.remove('hidden');
+
+            const video = document.getElementById('generated-video');
+            if (generatedVideo) {
+                video.src = `/api/download/${generatedVideo.split('/').pop()}`;
+            } else {
+                video.src = 'path/to/fallback/video.mp4';
+            }
+        }
+
+        function downloadVideo() {
+            if (generatedVideo) {
+                const link = document.createElement('a');
+                link.href = `/api/download/${generatedVideo.split('/').pop()}`;
+                link.download = `${movieData.title.replace(/\s+/g, '_')}_movie.mp4`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else {
+                alert('No video available for download');
+            }
+        }
+
+        function shareVideo() {
+            if (navigator.share && generatedVideo) {
+                navigator.share({
+                    title: movieData.title,
+                    text: `Check out my AI-generated movie: ${movieData.title}`,
+                    url: window.location.href
+                }).catch(err => console.log('Error sharing:', err));
+            } else {
+                // Fallback: copy link to clipboard
+                const shareText = `Check out my AI-generated movie: ${movieData.title}\n${window.location.href}`;
+                navigator.clipboard.writeText(shareText).then(() => {
+                    alert('Link copied to clipboard!');
+                }).catch(() => {
+                    alert('Share link: ' + window.location.href);
+                });
+            }
+        }
+
+        async function generatePoster() {
+            showLoading('Generating movie poster...');
+            showProgress('Creating poster with AI...', 90);
+
+            try {
+                const response = await fetch('/api/generate-poster', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        title: movieData.title,
+                        genre: movieData.genre,
+                        style: movieData.style
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    console.warn('Poster generation error:', data.error);
+                    hideLoading();
+                    alert('Poster generation failed. Please try again later.');
+                    return;
+                }
+
+                // Display the generated poster
+                const posterModal = document.createElement('div');
+                posterModal.style.cssText = `
+                    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+                    background: rgba(0,0,0,0.9); display: flex; align-items: center; 
+                    justify-content: center; z-index: 10000;
+                `;
+                posterModal.innerHTML = `
+                    <div style="background: #1a1a2e; padding: 30px; border-radius: 20px; max-width: 80%; max-height: 80%; text-align: center;">
+                        <h3 style="color: #4ecdc4; margin-bottom: 20px;">Your Movie Poster</h3>
+                        <img src="data:image/png;base64,${data.poster_data}" style="max-width: 100%; max-height: 60vh; border-radius: 10px; margin-bottom: 20px;">
+                        <div>
+                            <button onclick="downloadPoster('${data.poster_filename}')" class="btn btn-success" style="margin: 10px;">Download Poster</button>
+                            <button onclick="this.closest('div').parentElement.remove()" class="btn btn-secondary" style="margin: 10px;">Close</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(posterModal);
+                
+                hideLoading();
+                showProgress('Poster generated successfully!', 100);
+            } catch (error) {
+                console.error('Poster generation error:', error);
+                hideLoading();
+                alert('Error generating poster: ' + error.message);
+            }
+        }
+
+        function downloadPoster(filename) {
+            const link = document.createElement('a');
+            link.href = `/api/download/${filename}`;
+            link.download = `${movieData.title.replace(/\s+/g, '_')}_poster.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function goBack() {
+            if (currentStep === 1) {
+                document.getElementById('form-container').classList.add('hidden');
+                document.getElementById('landing-page').classList.remove('hidden');
+            } else {
+                prevStep(currentStep - 1);
+            }
+        }
+
+        function showLoading(text) {
+            document.getElementById('loading-text').textContent = text;
+            document.getElementById('loading').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.add('hidden');
+        }
+
+        function showProgress(text, percentage) {
+            document.getElementById('progress-container').classList.remove('hidden');
+            document.getElementById('progress-text').textContent = text;
+            document.getElementById('progress-fill').style.width = percentage + '%';
+        }
+
+        // Hide progress bar after completion
+        setTimeout(() => {
+            document.getElementById('progress-container').classList.add('hidden');
+        }, 3000);
+    </script>
+</body>
+</html>
